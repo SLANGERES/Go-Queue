@@ -1,28 +1,71 @@
 package handler
 
 import (
-    "net/http"
+	"encoding/json"
+	"net/http"
 
-    "github.com/redis/go-redis/v9"
+	"github.com/SLANGERES/sqs-go/internal/api/schema"
+	"github.com/SLANGERES/sqs-go/internal/queue"
+	"github.com/go-playground/validator/v10"
 )
 
 type Handler struct {
-    redis *redis.Client
+    queue queue.RedisQueue
 }
+var validate = validator.New()
 
-func NewHandler(rdb *redis.Client) *Handler {
+func NewHandler(queue *queue.RedisQueue) *Handler {
     return &Handler{
-        redis: rdb,
+        queue:*queue,
     }
 }
 
 func (h *Handler) CreateQueue(w http.ResponseWriter, r *http.Request) {
-	//create a redis queue
+	var queueBody schema.CreateQueueSchema
 
+	// Decode request body
+	if err := json.NewDecoder(r.Body).Decode(&queueBody); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   "Invalid request body",
+		})
+		return
+	}
+
+	// Validate
+	if err := validate.Struct(queueBody); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+	}
+
+	// Create queue
+	ok, err := h.queue.CreateRedisQueue(
+		queueBody.Name,
+		queueBody.Email,
+	)
+	if  !ok{
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]any{
+		"success": true,
+		"message": "Queue created Successfully",
+	})
 }
 
 func (h *Handler) SendToQueue(w http.ResponseWriter, r *http.Request) {
-	//send to redis list
+    
 
 }
 

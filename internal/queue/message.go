@@ -4,7 +4,7 @@ import "github.com/SLANGERES/sqs-go/internal/util"
 
 
 
-func (rds *Redis) PushIntoQueue(message any,name string,email string)(bool,error){
+func (rds *RedisQueue) PushIntoQueue(message any,name string,email string)(bool,error){
 	key:=util.GenerateQueueMetaKey(name,email)
 	ok,err:=rds.QueueExists(key)
 	if !ok{
@@ -16,7 +16,7 @@ func (rds *Redis) PushIntoQueue(message any,name string,email string)(bool,error
 	}
 	return true, nil
 }	
-func (rds *Redis) PopFromQueue(name string,email string)([]string,error){
+func (rds *RedisQueue) PopFromQueue(name string,email string)([]string,error){
 	key:=util.GenerateQueueMetaKey(name,email)
 	ok,err:=rds.QueueExists(key)
 	if !ok{
