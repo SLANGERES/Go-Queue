@@ -6,7 +6,7 @@ import (
 	"github.com/SLANGERES/sqs-go/internal/util"
 )
 
-func (rds *Redis) QueueExists(key string)(bool,error){
+func (rds *RedisQueue) QueueExists(key string)(bool,error){
 	exists, err := rds.redis.Exists(*rds.ctx, key).Result()
 	if err != nil {
 		return false, err
@@ -17,7 +17,7 @@ func (rds *Redis) QueueExists(key string)(bool,error){
 	return false,errors.New("redis queue not exists")
 }
 
-func (rds *Redis) CreateRedisQueue(name, email string) (bool, error) {
+func (rds *RedisQueue) CreateRedisQueue(name, email string) (bool, error) {
 	if name == "" {
 		return false, errors.New("queue name is required")
 	}
