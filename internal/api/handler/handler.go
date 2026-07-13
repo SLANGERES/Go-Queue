@@ -6,6 +6,7 @@ import (
 
 	"github.com/SLANGERES/sqs-go/internal/api/schema"
 	"github.com/SLANGERES/sqs-go/internal/queue"
+	"github.com/SLANGERES/sqs-go/internal/util/jwt"
 	"github.com/go-playground/validator/v10"
 )
 
@@ -56,11 +57,21 @@ func (h *Handler) CreateQueue(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-
+    //jwt token
+    token,err:=jwt.CreateToken(queueBody.Name,queueBody.Email)
+    if err!=nil{
+        w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+    }
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]any{
 		"success": true,
 		"message": "Queue created Successfully",
+        "token":token,
 	})
 }
 

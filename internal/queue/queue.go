@@ -3,11 +3,11 @@ package queue
 import (
 	"errors"
 	"time"
-	"github.com/SLANGERES/sqs-go/internal/util"
+	"github.com/SLANGERES/sqs-go/internal/util/util"
 )
 
 func (rds *RedisQueue) QueueExists(key string)(bool,error){
-	exists, err := rds.redis.Exists(*rds.ctx, key).Result()
+	exists, err := rds.redis.Exists(rds.ctx, key).Result()
 	if err != nil {
 		return false, err
 	}
@@ -40,7 +40,7 @@ func (rds *RedisQueue) CreateRedisQueue(name, email string) (bool, error) {
 		"created_at":         time.Now().Unix(),
 	}
 
-	err = rds.redis.HSet(*rds.ctx, key,metadata).Err()
+	err = rds.redis.HSet(rds.ctx, key,metadata).Err()
 	if err != nil {
 		return false, err
 	}

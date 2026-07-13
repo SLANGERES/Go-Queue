@@ -1,6 +1,6 @@
 package queue
 
-import "github.com/SLANGERES/sqs-go/internal/util"
+import "github.com/SLANGERES/sqs-go/internal/util/util"
 
 
 
@@ -10,7 +10,7 @@ func (rds *RedisQueue) PushIntoQueue(message any,name string,email string)(bool,
 	if !ok{
 		return false,err
 	}
-	result := rds.redis.RPush(*rds.ctx, name, message)
+	result := rds.redis.RPush(rds.ctx, name, message)
 	if result.Err() != nil {
 		return false, result.Err()
 	}
@@ -22,7 +22,7 @@ func (rds *RedisQueue) PopFromQueue(name string,email string)([]string,error){
 	if !ok{
 		return nil,err
 	}
-	msg, err := rds.redis.BLPop(*rds.ctx, 0, key).Result()
+	msg, err := rds.redis.BLPop(rds.ctx, 0, key).Result()
 	if err!=nil{
 
 	}
