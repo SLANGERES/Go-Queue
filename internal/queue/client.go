@@ -2,16 +2,31 @@ package queue
 
 import (
 	"context"
+	"log"
+
 	"github.com/redis/go-redis/v9"
 )
 
-type RedisQueue struct{
+type RedisQueue struct {
 	redis *redis.Client
-	ctx *context.Context
+	ctx   context.Context
 }
-func NewRedis(rds *redis.Client,ctx *context.Context)*RedisQueue{
+
+func NewRedis(addr, password string) *RedisQueue {
+	ctx := context.Background()
+
+	rdb := redis.NewClient(&redis.Options{
+		Addr:     addr,
+		Password: password,
+		DB:       0,
+	})
+
+	if err := rdb.Ping(ctx).Err(); err != nil {
+		log.Fatalf("failed to connect to Redis: %v", err)
+	}
+
 	return &RedisQueue{
-		redis: rds,
-		ctx:ctx,
+		redis: rdb,
+		ctx:   ctx,
 	}
 }
